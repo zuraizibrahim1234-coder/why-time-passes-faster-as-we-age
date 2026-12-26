@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The cozy clock: why years fly by</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #fbe9df; --card: #fff8f0; --text: #46283a; --accent: #a8415b; --accent-text: #fff; --honey: #f0a93a; color-scheme: light; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #2b1b31; --card: #3d2843; --text: #fbeadf; --accent: #ffb4a2; --accent-text: #3a1525; color-scheme: dark; }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 19px/1.6 Nunito, system-ui, sans-serif; }
+    h1, h2 { font-family: "Baloo 2", cursive; line-height: 1.15; margin: 0 0 12px; }
+    h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); }
+    h2 { font-size: 1.8rem; }
+    header { position: sticky; top: 0; z-index: 2; background: var(--card); padding: 10px; text-align: center; font-size: 1rem; }
+    #stickers { font-size: 1.3rem; letter-spacing: 4px; }
+    main { max-width: 640px; margin: auto; padding: 24px 16px; }
+    section { background: var(--card); border-radius: 28px; padding: 28px 22px; margin-bottom: 28px; box-shadow: 0 8px 0 rgba(120, 60, 70, .14); }
+    button { font: 700 1rem Nunito, sans-serif; background: var(--accent); color: var(--accent-text); border: 0; border-radius: 99px; padding: 11px 18px; margin: 4px; cursor: pointer; }
+    button[aria-pressed="true"] { background: var(--honey); color: #3a1525; }
+    .next { display: inline-block; margin-top: 12px; color: var(--text); font-weight: 700; }
+    .idea { border-left: 6px solid var(--honey); padding-left: 14px; font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    #pie { width: 190px; height: 190px; border-radius: 50%; margin: 16px auto; }
+    #pie-text { text-align: center; }
+    #jar { min-height: 110px; max-width: 240px; margin: 14px auto; padding: 10px; border: 5px solid var(--text); border-top-width: 12px; border-radius: 14px 14px 44px 44px; font-size: 2rem; display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; }
+    #stage { font-size: 4.5rem; text-align: center; min-height: 120px; }
+    #week button { display: block; width: 100%; text-align: left; border-radius: 14px; }
+  </style>
+</head>
+<body>
+  <header>Your stickers: <span id="stickers" aria-live="polite">○○○○○○○</span></header>
+  <main>
+    <section>
+      <h1>Why do years fly by as we grow up?</h1>
+      <p>Get comfy. Grab a warm drink. In a few minutes you’ll play seven tiny games, and each one shows you a piece of the answer. Finish a game to earn a sticker.</p>
+      <a class="next" href="#slice">Start the first game</a>
+    </section>
+    <section id="slice">
+      <h2>🥧 Your slice of life</h2>
+      <p>Slide to your age. The yellow slice is how big <b>one year</b> is compared with your whole life so far.</p>
+      <label for="age">I am <b id="age-label">25</b> years old</label>
+      <input id="age" type="range" min="4" max="90" value="25">
+      <div id="pie" role="img" aria-label="Pie showing one year as a share of your life"></div>
+      <p id="pie-text"></p>
+      <p class="idea">The idea: the older you are, the thinner each new year looks next to all the others.</p>
+      <p>This is a simple way to picture it, not proof of how the brain works.</p>
+      <a class="next" href="#memory">Next: fill a memory jar</a>
+    </section>
+    <section id="memory">
+      <h2>🫙 The memory jar</h2>
+      <p>Pick what happens this week. New things drop a treasure into your jar. Usual things don’t add much.</p>
+      <div id="activities"></div>
+      <div id="jar" aria-label="Memory jar"></div>
+      <p id="jar-text" aria-live="polite">Your jar is waiting.</p>
+      <p class="idea">The idea: when you look back, a time full of new memories feels longer. Childhood is full of firsts.</p>
+      <a class="next" href="#guess">Next: test your inner clock</a>
+    </section>
+    <section id="guess">
+      <h2>⏰ Guess 10 seconds</h2>
+      <p>Press Start. When you think 10 seconds have passed, press Stop. No counting!</p>
+      <button id="timer">Start</button>
+      <p id="timer-text" aria-live="polite"></p>
+      <p class="idea">The idea: when your mind is busy, you notice time less. Busy grown-up days can slip past.</p>
+      <p>Want proof? Try again while naming animals out loud.</p>
+      <a class="next" href="#surprise">Next: catch the surprise</a>
+    </section>
+    <section id="surprise">
+      <h2>⭐ The surprise guest</h2>
+      <p>Watch the pictures. Does the star seem to stay longer than the moons?</p>
+      <div id="stage">🌙</div>
+      <button id="play">Play</button>
+      <div id="answers" hidden>
+        <button data-answer="longer">Star felt longer</button>
+        <button data-answer="same">All the same</button>
+      </div>
+      <p id="surprise-text" aria-live="polite"></p>
+      <p class="idea">The idea: surprising things often seem to last longer. Grown-ups usually meet fewer surprises.</p>
+      <a class="next" href="#quiz">Next: a quick quiz</a>
+    </section>
+    <section id="quiz">
+      <h2>🧸 Story time quiz</h2>
+      <p><b id="question"></b></p>
+      <div id="options"></div>
+      <p id="feedback" aria-live="polite"></p>
+    </section>
+    <section id="facts">
+      <h2>🔍 Do we know this, or is it a guess?</h2>
+      <p>Read each card and choose.</p>
+      <p class="idea" id="card"></p>
+      <div id="sorting">
+        <button data-choice="fact">We have evidence</button>
+        <button data-choice="guess">Still a guess</button>
+      </div>
+      <p id="sort-text" aria-live="polite"></p>
+      <a class="next" href="#adventure">Next: plan your adventure week</a>
+    </section>
+    <section id="adventure">
+      <h2>🎡 Your adventure week</h2>
+      <p>Spin to get a small adventure for each day. Don’t like one? Tap that day to swap it.</p>
+      <button id="spin">Spin for Monday</button>
+      <div id="week"></div>
+      <p id="week-text" aria-live="polite"></p>
+    </section>
+    <section>
+      <h2>🌙 The whole story in three lines</h2>
+      <p>🥧 Each year is a smaller part of your life than the one before.</p>
+      <p>🫙 Days that feel the same leave fewer memories.</p>
+      <p>🌱 New things and real attention can make time feel fuller.</p>
+      <p>So tonight, ask yourself: <b>what do I want to remember about today?</b></p>
+    </section>
+  </main>
+  <script>
+    const get = (id) => document.getElementById(id);
+    const earned = new Set();
+    function award(game) {
+      earned.add(game);
+      get("stickers").textContent = "🌟".repeat(earned.size) + "○".repeat(7 - earned.size);
+    }
+    function drawPie() {
+      const age = Number(get("age").value);
+      get("age-label").textContent = age;
+      get("pie").style.background = `conic-gradient(var(--honey) ${360 / age}deg, var(--accent) 0)`;
+      get("pie-text").textContent = `One year is 1 out of ${age}, or ${(100 / age).toFixed(1)}% of your life.`;
+    }
+    get("age").addEventListener("input", () => {
+      drawPie();
+      award("pie");
+    });
+    drawPie();
+    const activities = [
+      { icon: "🚲", name: "Try a new hobby", isNew: true },
+      { icon: "🗺️", name: "Visit a new place", isNew: true },
+      { icon: "👋", name: "Meet someone new", isNew: true },
+      { icon: "🍜", name: "Taste a new food", isNew: true },
+      { icon: "📺", name: "The usual show", isNew: false },
+      { icon: "🚌", name: "The usual commute", isNew: false }
+    ];
+    const chosen = new Set();
+    function fillJar() {
+      const treasures = activities.filter((item) => item.isNew && chosen.has(item));
+      get("jar").textContent = treasures.map((item) => item.icon).join(" ");
+      if (treasures.length > 2) {
+        get("jar-text").textContent = "What a full jar! This week would be easy to remember.";
+        award("jar");
+      } else if (treasures.length > 0) {
+        get("jar-text").textContent = "A treasure or two. Can you add more?";
+      } else {
+        get("jar-text").textContent = "Not much to remember yet. Try something new.";
+      }
+    }
+    activities.forEach((activity) => {
+      const button = document.createElement("button");
+      button.textContent = `${activity.icon} ${activity.name}`;
+      button.setAttribute("aria-pressed", "false");
+      button.addEventListener("click", () => {
+        if (chosen.has(activity)) {
+          chosen.delete(activity);
+        } else {
+          chosen.add(activity);
+        }
+        button.setAttribute("aria-pressed", chosen.has(activity));
+        fillJar();
+      });
+      get("activities").append(button);
+    });
+    let startTime = null;
+    get("timer").addEventListener("click", () => {
+      if (startTime === null) {
+        startTime = performance.now();
+        get("timer").textContent = "Stop";
+        get("timer-text").textContent = "Shh… feel the time.";
+        return;
+      }
+      const seconds = (performance.now() - startTime) / 1000;
+      let verdict = seconds < 10 ? "A bit early." : "A bit late.";
+      if (Math.abs(seconds - 10) < 1) {
+        verdict = "Wow, great inner clock!";
+      }
+      startTime = null;
+      get("timer").textContent = "Play again";
+      get("timer-text").textContent = `You stopped at ${seconds.toFixed(1)} seconds. ${verdict}`;
+      award("timer");
+    });
+    function showPicture(step) {
+      if (step === 7) {
+        get("play").disabled = false;
+        get("answers").hidden = false;
+        get("stage").textContent = "❓";
+        return;
+      }
+      get("stage").textContent = step === 4 ? "⭐" : "🌙";
+      setTimeout(() => {
+        get("stage").textContent = "";
+        setTimeout(() => showPicture(step + 1), 250);
+      }, 600);
+    }
+    get("play").addEventListener("click", () => {
+      get("play").disabled = true;
+      get("answers").hidden = true;
+      get("surprise-text").textContent = "";
+      showPicture(0);
+    });
+    get("answers").addEventListener("click", (event) => {
+      const answer = event.target.dataset.answer;
+      if (!answer) return;
+      const reply = answer === "longer" ? "Lots of people feel that." : "Sharp eyes!";
+      get("surprise-text").textContent = `${reply} Every picture was set to the same length of time.`;
+      award("surprise");
+    });
+    const questions = [
+      { text: "A fun holiday zoomed by, but later it feels long. Why?", options: ["Clocks slowed down", "It left lots of memories"], correct: 1 },
+      { text: "Which year is a bigger slice of your life?", options: ["Age 5", "Age 50"], correct: 0 },
+      { text: "What can help a month feel fuller?", options: ["Doing some new things", "Making every day the same"], correct: 0 }
+    ];
+    let questionNumber = 0;
+    function showQuestion(message = "") {
+      get("feedback").textContent = message;
+      get("options").innerHTML = "";
+      if (questionNumber === questions.length) {
+        get("question").textContent = "You finished the quiz! 🎉";
+        get("feedback").innerHTML = '<a class="next" href="#facts">Next: fact or guess?</a>';
+        award("quiz");
+        return;
+      }
+      const question = questions[questionNumber];
+      get("question").textContent = `Question ${questionNumber + 1} of ${questions.length}: ${question.text}`;
+      question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.textContent = option;
+        button.addEventListener("click", () => {
+          if (index === question.correct) {
+            questionNumber++;
+            showQuestion("Yes, that’s right! 💛");
+          } else {
+            get("feedback").textContent = "Not quite. Have another go.";
+          }
+        });
+        get("options").append(button);
+      });
+    }
+    showQuestion();
+    const cards = [
+      { text: "Surprising things can seem to last longer.", answer: "fact", reason: "Experiments have found this." },
+      { text: "Older brains take fewer “snapshots” per second, so years fly.", answer: "guess", reason: "It is an interesting idea that hasn’t been proven." },
+      { text: "Being busy and rushed is linked to feeling that time flies.", answer: "fact", reason: "Surveys have found this link." }
+    ];
+    let cardNumber = 0;
+    get("card").textContent = cards[0].text;
+    get("sorting").addEventListener("click", (event) => {
+      const choice = event.target.dataset.choice;
+      if (!choice) return;
+      const card = cards[cardNumber];
+      if (choice !== card.answer) {
+        get("sort-text").textContent = "Not this one. Try the other button.";
+        return;
+      }
+      get("sort-text").textContent = `Yes! ${card.reason}`;
+      cardNumber++;
+      if (cardNumber < cards.length) {
+        get("card").textContent = cards[cardNumber].text;
+      } else {
+        get("card").textContent = "All sorted! 🎉";
+        get("sorting").hidden = true;
+        award("facts");
+      }
+    });
+    const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const adventures = [
+      "walk a new street",
+      "taste something new",
+      "call an old friend",
+      "draw what you see from a window",
+      "learn five words in a new language",
+      "watch the sunset with your phone away",
+      "ask someone about their childhood",
+      "listen to music from another country",
+      "cook with a new ingredient",
+      "write down three tiny happy moments"
+    ];
+    const plan = [];
+    function randomAdventure() {
+      const unused = adventures.filter((item) => !plan.includes(item));
+      return unused[Math.floor(Math.random() * unused.length)];
+    }
+    function showWeek() {
+      get("week").innerHTML = "";
+      plan.forEach((adventure, index) => {
+        const button = document.createElement("button");
+        button.textContent = `${days[index]}: ${adventure} 🔄`;
+        button.addEventListener("click", () => {
+          plan[index] = randomAdventure();
+          showWeek();
+        });
+        get("week").append(button);
+      });
+      if (plan.length < days.length) {
+        get("spin").textContent = `Spin for ${days[plan.length]}`;
+      } else {
+        get("spin").hidden = true;
+        get("week-text").textContent = "Your week is ready! Take a screenshot so you can keep it. 💛";
+        award("week");
+      }
+    }
+    get("spin").addEventListener("click", () => {
+      plan.push(randomAdventure());
+      showWeek();
+    });
+  </script>
+</body>
+</html>
